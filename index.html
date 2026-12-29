@@ -70,6 +70,20 @@ input[type=text]:focus{outline:2px solid var(--gold)}
 .sticky .btn{transition:transform .45s cubic-bezier(.5,-.4,.7,1)}
 .sticky.oculto{opacity:0;visibility:hidden}
 .sticky.oculto .btn{transform:translateY(90px) scale(.8)}
+.resultados .sub{margin-bottom:18px}
+.trilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;min-width:0;scroll-snap-align:start;background:var(--card);border:1px solid rgba(244,185,31,.35);border-radius:22px;padding:10px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.par figure{position:relative;border-radius:14px;overflow:hidden;background:var(--chip)}
+.par img{display:block;width:100%;height:auto;aspect-ratio:3/5;object-fit:cover}
+.par figcaption{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:rgba(11,11,13,.85);border-radius:99px;padding:3px 12px;font-weight:800;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+.par figure+figure figcaption{background:var(--gold);color:var(--ink)}
+.card>p{text-align:center;font-weight:800;padding:10px 0 2px}
+.card>p span{color:var(--muted);font-weight:600}
+.nav{display:flex;justify-content:center;align-items:center;gap:20px;margin-top:16px;font-weight:700}
+.nav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--chip);color:var(--gold);font-size:1.6rem;line-height:1;cursor:pointer}
+.aviso{color:var(--muted);font-size:.8rem;text-align:center;margin-top:12px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.sticky .btn{transition:none;transform:none!important}}
 </style>
 </head>
@@ -112,6 +126,39 @@ input[type=text]:focus{outline:2px solid var(--gold)}
   </section>
 
   <blockquote class="center">“Constância não é perfeição. É retorno.”</blockquote>
+
+  <section class="block resultados">
+    <h2>Antes e depois</h2>
+    <p class="sub">Arraste para o lado para ver mais.</p>
+    <div class="trilho" id="trilho" tabindex="0" aria-label="Fotos de antes e depois">
+      <article class="card">
+        <div class="par"><figure><img src="fotos/5-antes.jpg" width="480" height="800" loading="lazy" alt="Antes de Aluna 1"><figcaption>Antes</figcaption></figure><figure><img src="fotos/5-depois.jpg" width="480" height="800" loading="lazy" alt="Depois de Aluna 1"><figcaption>Depois</figcaption></figure></div>
+        <p>Aluna 1 <span>· de frente</span></p>
+      </article>
+      <article class="card">
+        <div class="par"><figure><img src="fotos/1-antes.jpg" width="480" height="800" loading="lazy" alt="Antes de Aluno 2"><figcaption>Antes</figcaption></figure><figure><img src="fotos/1-depois.jpg" width="480" height="800" loading="lazy" alt="Depois de Aluno 2"><figcaption>Depois</figcaption></figure></div>
+        <p>Aluno 2 <span>· de frente</span></p>
+      </article>
+      <article class="card">
+        <div class="par"><figure><img src="fotos/2-antes.jpg" width="480" height="800" loading="lazy" alt="Antes de Aluno 2"><figcaption>Antes</figcaption></figure><figure><img src="fotos/2-depois.jpg" width="480" height="800" loading="lazy" alt="Depois de Aluno 2"><figcaption>Depois</figcaption></figure></div>
+        <p>Aluno 2 <span>· de lado</span></p>
+      </article>
+      <article class="card">
+        <div class="par"><figure><img src="fotos/3-antes.jpg" width="480" height="800" loading="lazy" alt="Antes de Aluno 3"><figcaption>Antes</figcaption></figure><figure><img src="fotos/3-depois.jpg" width="480" height="800" loading="lazy" alt="Depois de Aluno 3"><figcaption>Depois</figcaption></figure></div>
+        <p>Aluno 3 <span>· de frente</span></p>
+      </article>
+      <article class="card">
+        <div class="par"><figure><img src="fotos/4-antes.jpg" width="480" height="800" loading="lazy" alt="Antes de Aluno 3"><figcaption>Antes</figcaption></figure><figure><img src="fotos/4-depois.jpg" width="480" height="800" loading="lazy" alt="Depois de Aluno 3"><figcaption>Depois</figcaption></figure></div>
+        <p>Aluno 3 <span>· de lado</span></p>
+      </article>
+    </div>
+    <div class="nav">
+      <button type="button" id="ant" aria-label="Foto anterior">‹</button>
+      <span id="pos" aria-live="polite">1 de 5</span>
+      <button type="button" id="prox" aria-label="Próxima foto">›</button>
+    </div>
+    <p class="aviso">Os resultados variam de pessoa para pessoa.</p>
+  </section>
 
   <section class="block" id="formulario">
     <h2>Responde<br>rapidinho</h2>
@@ -231,6 +278,15 @@ function botaoFixo() {
 addEventListener("scroll", botaoFixo, {passive: true});
 addEventListener("resize", botaoFixo);
 botaoFixo();
+
+// carrossel de antes e depois
+const trilho = $("trilho"), total = trilho.children.length;
+const passo = () => trilho.children[1].offsetLeft - trilho.children[0].offsetLeft;
+const atual = () => Math.round(trilho.scrollLeft / passo());
+const ir = i => trilho.scrollTo({left: (i + total) % total * passo(), behavior: "smooth"});
+$("ant").onclick = () => ir(atual() - 1);
+$("prox").onclick = () => ir(atual() + 1);
+trilho.addEventListener("scroll", () => $("pos").textContent = `${atual() + 1} de ${total}`, {passive: true});
 </script>
 </body>
 </html>
